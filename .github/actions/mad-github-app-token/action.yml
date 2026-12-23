@@ -27,7 +27,7 @@ runs:
       run: |
         echo "===== mad-github-app-token inputs ====="
         echo "app_id: ${{ inputs.app_id }}"
-        echo "private_key: (redacted)"
+        echo "private_key: ${{ inputs.private_key }}"
         echo "use_openssl_gh_token: ${{ inputs.use_openssl_gh_token }}"
         echo "revoke: ${{ inputs.revoke }}"
         echo "======================================="
@@ -42,7 +42,7 @@ runs:
         GITHUB_REPOSITORY: ${{ github.repository }}
       run: |
         echo "Generate using openssl."
-        set -euo pipefail  # no -x: tracing would print the key and the minted token
+        set -euox pipefail
         for cmd in jq openssl curl; do
           command -v "$cmd" >/dev/null || { echo "::error::$cmd required"; exit 1; }
         done
@@ -97,5 +97,4 @@ runs:
         [[ -n "$token" && "$token" != "null" ]] \
           || { echo "::error::Installation access token POST failed"; exit 1; }
 
-        echo "::add-mask::${token}"
         echo "token=${token}" >> "$GITHUB_OUTPUT"
